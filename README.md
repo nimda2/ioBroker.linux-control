@@ -49,6 +49,27 @@ Note if you would like to add the whole channel to the blacklist, you must drag 
 
 **Due to the many different Linux distributions this feature is only tested with Debian 10, Ubuntu 18 / 20 LTS!**
 
+### System metrics (category `system`, this fork, v1.2.0+)
+
+The datapoint tree contains a built-in category `system` that collects host metrics in **one single SSH roundtrip** per poll (locale-safe via `LC_ALL=C`). All datapoints are opt-in — tick them in the datapoint tree. Per-host blacklisting works like for every other category.
+
+| Datapoint | Unit | Source / calculation |
+|---|---|---|
+| `cpu.usedPercent` | % | 1-second delta of `/proc/stat` |
+| `cpu.temperature` | °C | `/sys/class/thermal/…`; cleanly skipped if no sensor exists (e.g. virtualized hosts) |
+| `cpu.count` | | number of CPU cores |
+| `load.avg1/avg5/avg15` | | `/proc/loadavg` |
+| `mem.total/used/available` | MB | `free -m`; `usedPercent` = `(total − available) / total` |
+| `swap.total/used/usedPercent` | MB, % | `free -m`; 0 % when no swap configured |
+| `disk.size/used/available/usedPercent` | GB, % | `df -mP <mount>`; mountpoint configurable per host via the **Disk Mount** column in the hosts table (default `/`). Find yours with `df -h` on the host — use the *mounted on* path, e.g. `/mnt/ssd` |
+| `net.interface` | | auto-detected via default route (`ip route`), fallback: first non-`lo` interface |
+| `net.rxRate` / `net.txRate` | KB/s | download/upload, 1-second sample per poll |
+| `net.rxTotal` / `net.txTotal` | GB | total traffic since boot |
+| `uptime.seconds` / `uptime.text` | sec | `/proc/uptime` / `uptime -p` |
+
+A misconfigured mountpoint logs `no disk info for mount '…' -> check the configured mountpoint`.
+German step-by-step guide: [ANLEITUNG_SYSTEM.md](ANLEITUNG_SYSTEM.md)
+
 ### Services
 ![Services](docs/en/img/services.png)
 
