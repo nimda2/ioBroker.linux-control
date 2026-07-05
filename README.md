@@ -102,6 +102,9 @@ It is important that the retrieved data is transmitted in the correct type! The 
     ### __WORK IN PROGRESS__
 -->
 
+### 1.3.0 (2026-07-05)
+* (nimda2) system category: network monitoring added - interface (auto-detected), download/upload rate (KB/s), total traffic since boot (GB)
+
 ### 1.2.0 (2026-07-05)
 * (nimda2) new built-in category `system`: CPU usage / temperature / cores, load average, RAM, swap, disk (mountpoint configurable per host) and uptime
 * (nimda2) all system metrics are collected in a single SSH roundtrip and selectable per datapoint

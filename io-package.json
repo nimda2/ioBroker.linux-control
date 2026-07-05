@@ -1,8 +1,20 @@
 {
   "common": {
     "name": "linux-control",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "news": {
+      "1.3.0": {
+        "en": "system category: network monitoring added - interface (auto-detected via default route), download/upload rate (KB/s) and total traffic since boot (GB), measured in the same single SSH roundtrip",
+        "de": "Kategorie system: Netzwerk-Überwachung ergänzt - Schnittstelle (automatisch über Default-Route erkannt), Download-/Upload-Rate (KB/s) und Gesamt-Traffic seit Start (GB), gemessen im selben einzelnen SSH-Aufruf",
+        "ru": "Категория system: добавлен мониторинг сети - интерфейс (автоопределение по маршруту по умолчанию), скорость загрузки/отдачи (КБ/с) и общий трафик с момента загрузки (ГБ), в том же одном SSH-запросе",
+        "pt": "Categoria system: monitoramento de rede adicionado - interface (autodetectada pela rota padrão), taxa de download/upload (KB/s) e tráfego total desde a inicialização (GB), medido na mesma chamada SSH única",
+        "nl": "Categorie system: netwerkmonitoring toegevoegd - interface (automatisch gedetecteerd via standaardroute), download-/uploadsnelheid (KB/s) en totaal verkeer sinds start (GB), gemeten in dezelfde enkele SSH-aanroep",
+        "fr": "Catégorie system : surveillance réseau ajoutée - interface (détectée automatiquement via la route par défaut), débit descendant/montant (Ko/s) et trafic total depuis le démarrage (Go), mesuré dans le même appel SSH unique",
+        "it": "Categoria system: aggiunto monitoraggio di rete - interfaccia (rilevata automaticamente tramite route predefinita), velocità di download/upload (KB/s) e traffico totale dall'avvio (GB), misurato nella stessa singola chiamata SSH",
+        "es": "Categoría system: monitoreo de red añadido - interfaz (autodetectada por la ruta predeterminada), velocidad de descarga/subida (KB/s) y tráfico total desde el arranque (GB), medido en la misma llamada SSH única",
+        "pl": "Kategoria system: dodano monitorowanie sieci - interfejs (automatycznie wykrywany przez trasę domyślną), prędkość pobierania/wysyłania (KB/s) i całkowity ruch od uruchomienia (GB), mierzone w tym samym pojedynczym wywołaniu SSH",
+        "zh-cn": "system类别：新增网络监控——接口（通过默认路由自动检测）、下载/上传速率（KB/s）及自启动以来的总流量（GB），在同一次SSH调用中测量"
+      },
       "1.2.0": {
         "en": "New built-in category 'system': CPU usage/temperature/cores, load average, RAM, swap, disk (configurable mount per host) and uptime - all collected in a single SSH roundtrip, selectable per datapoint",
         "de": "Neue eingebaute Kategorie 'system': CPU-Auslastung/-Temperatur/-Kerne, Load Average, RAM, Swap, Festplatte (Mountpunkt pro Host konfigurierbar) und Laufzeit - alles in einem einzigen SSH-Aufruf, pro Datenpunkt auswählbar",

@@ -98,6 +98,35 @@
         "unit": "%"
     },
     {
+        "id": "net.interface",
+        "name": "netInterface",
+        "type": "string"
+    },
+    {
+        "id": "net.rxRate",
+        "name": "netRxRate",
+        "type": "number",
+        "unit": "KB/s"
+    },
+    {
+        "id": "net.txRate",
+        "name": "netTxRate",
+        "type": "number",
+        "unit": "KB/s"
+    },
+    {
+        "id": "net.rxTotal",
+        "name": "netRxTotal",
+        "type": "number",
+        "unit": "GB"
+    },
+    {
+        "id": "net.txTotal",
+        "name": "netTxTotal",
+        "type": "number",
+        "unit": "GB"
+    },
+    {
         "id": "uptime.seconds",
         "name": "uptimeSeconds",
         "type": "number",

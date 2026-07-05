@@ -638,6 +638,66 @@ const dictionary = {
 		"pl": "punkt montowania",
 		"zh-cn": "磁盘挂载点"
 	},
+	"netInterface": {
+		"en": "network interface",
+		"de": "Netzwerk-Schnittstelle",
+		"ru": "сетевой интерфейс",
+		"pt": "interface de rede",
+		"nl": "netwerkinterface",
+		"fr": "interface réseau",
+		"it": "interfaccia di rete",
+		"es": "interfaz de red",
+		"pl": "interfejs sieciowy",
+		"zh-cn": "网络接口"
+	},
+	"netRxRate": {
+		"en": "download rate",
+		"de": "Download-Rate",
+		"ru": "скорость загрузки",
+		"pt": "taxa de download",
+		"nl": "downloadsnelheid",
+		"fr": "débit descendant",
+		"it": "velocità di download",
+		"es": "velocidad de descarga",
+		"pl": "prędkość pobierania",
+		"zh-cn": "下载速率"
+	},
+	"netTxRate": {
+		"en": "upload rate",
+		"de": "Upload-Rate",
+		"ru": "скорость отдачи",
+		"pt": "taxa de upload",
+		"nl": "uploadsnelheid",
+		"fr": "débit montant",
+		"it": "velocità di upload",
+		"es": "velocidad de subida",
+		"pl": "prędkość wysyłania",
+		"zh-cn": "上传速率"
+	},
+	"netRxTotal": {
+		"en": "received since boot",
+		"de": "Empfangen seit Start",
+		"ru": "получено с момента загрузки",
+		"pt": "recebido desde a inicialização",
+		"nl": "ontvangen sinds start",
+		"fr": "reçu depuis le démarrage",
+		"it": "ricevuto dall'avvio",
+		"es": "recibido desde el arranque",
+		"pl": "odebrano od uruchomienia",
+		"zh-cn": "自启动以来接收"
+	},
+	"netTxTotal": {
+		"en": "sent since boot",
+		"de": "Gesendet seit Start",
+		"ru": "отправлено с момента загрузки",
+		"pt": "enviado desde a inicialização",
+		"nl": "verzonden sinds start",
+		"fr": "envoyé depuis le démarrage",
+		"it": "inviato dall'avvio",
+		"es": "enviado desde el arranque",
+		"pl": "wysłano od uruchomienia",
+		"zh-cn": "自启动以来发送"
+	},
 	"root_updates": {
 		"en": "Information about updates",
 		"de": "Informationen zu Updates",

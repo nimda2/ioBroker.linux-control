@@ -419,7 +419,7 @@ class LinuxControl extends utils.Adapter {
 					let mount = String(host.diskMount || '/').replace(/[\r\n"'`\\$]/g, '') || '/';
 
 					// all metrics in one SSH roundtrip, locale-safe (LC_ALL=C), one marker|value pair per line
-					let cmd = `c1=$(head -1 /proc/stat); sleep 1; c2=$(head -1 /proc/stat); echo "cpu1|$c1"; echo "cpu2|$c2"; echo "temp|$(cat /sys/class/thermal/thermal_zone*/temp 2>/dev/null | head -1)"; echo "ncpu|$(nproc 2>/dev/null || grep -c ^processor /proc/cpuinfo)"; echo "load|$(cat /proc/loadavg 2>/dev/null)"; echo "mem|$(LC_ALL=C free -m 2>/dev/null | awk '/^Mem:/ {print $2" "$3" "$7}')"; echo "swap|$(LC_ALL=C free -m 2>/dev/null | awk '/^Swap:/ {print $2" "$3}')"; echo "disk|$(LC_ALL=C df -mP "${mount}" 2>/dev/null | awk 'NR==2 {print $2" "$3" "$4}')"; echo "up|$(cut -d" " -f1 /proc/uptime)"; echo "uptext|$(uptime -p 2>/dev/null)"`;
+					let cmd = `iface=$(ip route 2>/dev/null | awk '/^default/ {print $5; exit}'); [ -z "$iface" ] && iface=$(awk -F: 'NR>2 && $1 !~ /lo/ {gsub(/ /,"",$1); print $1; exit}' /proc/net/dev 2>/dev/null); c1=$(head -1 /proc/stat); n1=$(grep "$iface:" /proc/net/dev 2>/dev/null); sleep 1; c2=$(head -1 /proc/stat); n2=$(grep "$iface:" /proc/net/dev 2>/dev/null); echo "cpu1|$c1"; echo "cpu2|$c2"; echo "iface|$iface"; echo "net1|$n1"; echo "net2|$n2"; echo "temp|$(cat /sys/class/thermal/thermal_zone*/temp 2>/dev/null | head -1)"; echo "ncpu|$(nproc 2>/dev/null || grep -c ^processor /proc/cpuinfo)"; echo "load|$(cat /proc/loadavg 2>/dev/null)"; echo "mem|$(LC_ALL=C free -m 2>/dev/null | awk '/^Mem:/ {print $2" "$3" "$7}')"; echo "swap|$(LC_ALL=C free -m 2>/dev/null | awk '/^Swap:/ {print $2" "$3}')"; echo "disk|$(LC_ALL=C df -mP "${mount}" 2>/dev/null | awk 'NR==2 {print $2" "$3" "$4}')"; echo "up|$(cut -d" " -f1 /proc/uptime)"; echo "uptext|$(uptime -p 2>/dev/null)"`;
 
 					let response = await this.sendCommand(connection, host, cmd, logPrefix, undefined, false);
 
@@ -549,6 +549,24 @@ class LinuxControl extends utils.Adapter {
 				result['disk.used'] = Math.round(disk[1] / 1024 * 10) / 10;
 				result['disk.available'] = Math.round(disk[2] / 1024 * 10) / 10;
 				result['disk.usedPercent'] = Math.round(disk[1] / (disk[1] + disk[2]) * 1000) / 10;
+			}
+		}
+
+		// network: default-route interface, rates from two /proc/net/dev samples taken 1s apart
+		if (raw['iface']) {
+			result['net.interface'] = raw['iface'];
+		}
+
+		if (raw['net1'] && raw['net2']) {
+			let n1 = raw['net1'].replace(/^.*:/, '').trim().split(/\s+/).map(Number);
+			let n2 = raw['net2'].replace(/^.*:/, '').trim().split(/\s+/).map(Number);
+
+			// /proc/net/dev fields after 'iface:': [0]=rx bytes ... [8]=tx bytes
+			if (n1.length >= 9 && n2.length >= 9 && !isNaN(n1[0]) && !isNaN(n2[0]) && !isNaN(n1[8]) && !isNaN(n2[8])) {
+				result['net.rxRate'] = Math.max(0, Math.round((n2[0] - n1[0]) / 1024 * 10) / 10);
+				result['net.txRate'] = Math.max(0, Math.round((n2[8] - n1[8]) / 1024 * 10) / 10);
+				result['net.rxTotal'] = Math.round(n2[0] / 1073741824 * 100) / 100;
+				result['net.txTotal'] = Math.round(n2[8] / 1073741824 * 100) / 100;
 			}
 		}
 
