@@ -505,9 +505,10 @@ function save(callback) {
 		});
 
 		for (const id of selectedIds) {
-			let idSplitted = id.split('.');
+			// split only at the first dot: datapoint ids may contain dots themselves (e.g. system.cpu.usedPercent)
+			let splitIndex = id.indexOf('.');
 
-			obj.whitelist[idSplitted[0]].push(idSplitted[1]);
+			obj.whitelist[id.substring(0, splitIndex)].push(id.substring(splitIndex + 1));
 		}
 	});
 

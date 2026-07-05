@@ -1,8 +1,20 @@
 {
   "common": {
     "name": "linux-control",
-    "version": "1.3.0",
+    "version": "1.3.1",
     "news": {
+      "1.3.1": {
+        "en": "fix: selected system datapoints were not saved in the admin settings (checkboxes lost after reopening)",
+        "de": "Fix: ausgewählte system-Datenpunkte wurden in den Admin-Einstellungen nicht gespeichert (Haken nach erneutem Öffnen weg)",
+        "ru": "исправление: выбранные точки данных system не сохранялись в настройках админки (галочки пропадали после повторного открытия)",
+        "pt": "correção: os pontos de dados system selecionados não eram salvos nas configurações do admin (caixas desmarcadas ao reabrir)",
+        "nl": "fix: geselecteerde system-datapunten werden niet opgeslagen in de admin-instellingen (vinkjes weg na heropenen)",
+        "fr": "correctif : les points de données system sélectionnés n'étaient pas enregistrés dans les paramètres admin (cases décochées à la réouverture)",
+        "it": "fix: i punti dati system selezionati non venivano salvati nelle impostazioni admin (spunte perse alla riapertura)",
+        "es": "corrección: los puntos de datos system seleccionados no se guardaban en la configuración del admin (casillas perdidas al reabrir)",
+        "pl": "poprawka: wybrane punkty danych system nie były zapisywane w ustawieniach admina (zaznaczenia znikały po ponownym otwarciu)",
+        "zh-cn": "修复：所选的system数据点未在管理设置中保存（重新打开后勾选丢失）"
+      },
       "1.3.0": {
         "en": "system category: network monitoring added - interface (auto-detected via default route), download/upload rate (KB/s) and total traffic since boot (GB), measured in the same single SSH roundtrip",
         "de": "Kategorie system: Netzwerk-Überwachung ergänzt - Schnittstelle (automatisch über Default-Route erkannt), Download-/Upload-Rate (KB/s) und Gesamt-Traffic seit Start (GB), gemessen im selben einzelnen SSH-Aufruf",
