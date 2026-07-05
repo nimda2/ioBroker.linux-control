@@ -47,6 +47,10 @@ async function load(settings, onChange) {
 
 	_settings = settings;
 
+	// ensure categories added in newer versions exist for instances created before
+	settings.whitelist = settings.whitelist || {};
+	if (!settings.whitelist['system']) settings.whitelist['system'] = [];
+
 	await createTreeViews(settings, onChange);
 
 	createFoldersTable(folders, hosts, onChange);

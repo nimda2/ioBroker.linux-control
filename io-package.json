@@ -1,8 +1,20 @@
 {
   "common": {
     "name": "linux-control",
-    "version": "1.1.9",
+    "version": "1.2.0",
     "news": {
+      "1.2.0": {
+        "en": "New built-in category 'system': CPU usage/temperature/cores, load average, RAM, swap, disk (configurable mount per host) and uptime - all collected in a single SSH roundtrip, selectable per datapoint",
+        "de": "Neue eingebaute Kategorie 'system': CPU-Auslastung/-Temperatur/-Kerne, Load Average, RAM, Swap, Festplatte (Mountpunkt pro Host konfigurierbar) und Laufzeit - alles in einem einzigen SSH-Aufruf, pro Datenpunkt auswählbar",
+        "ru": "Новая встроенная категория 'system': загрузка/температура/ядра ЦП, средняя нагрузка, ОЗУ, своп, диск (настраиваемая точка монтирования) и время работы - всё за один SSH-запрос, выбор по каждому показателю",
+        "pt": "Nova categoria integrada 'system': uso/temperatura/núcleos da CPU, carga média, RAM, swap, disco (ponto de montagem configurável) e uptime - tudo em uma única chamada SSH, selecionável por ponto de dados",
+        "nl": "Nieuwe ingebouwde categorie 'system': CPU-gebruik/-temperatuur/-kernen, load average, RAM, swap, schijf (instelbaar mountpunt per host) en uptime - alles in één SSH-aanroep, per datapunt selecteerbaar",
+        "fr": "Nouvelle catégorie intégrée 'system' : utilisation/température/cœurs CPU, charge moyenne, RAM, swap, disque (point de montage configurable) et disponibilité - le tout en un seul appel SSH, sélectionnable par point de données",
+        "it": "Nuova categoria integrata 'system': utilizzo/temperatura/core CPU, carico medio, RAM, swap, disco (punto di montaggio configurabile) e uptime - tutto in una singola chiamata SSH, selezionabile per punto dati",
+        "es": "Nueva categoría integrada 'system': uso/temperatura/núcleos de CPU, carga media, RAM, swap, disco (punto de montaje configurable) y tiempo activo - todo en una sola llamada SSH, seleccionable por punto de datos",
+        "pl": "Nowa wbudowana kategoria 'system': użycie/temperatura/rdzenie CPU, średnie obciążenie, RAM, swap, dysk (konfigurowalny punkt montowania) i czas pracy - wszystko w jednym wywołaniu SSH, wybierane per punkt danych",
+        "zh-cn": "新增内置类别'system'：CPU使用率/温度/核心数、平均负载、内存、交换区、磁盘（每台主机可配置挂载点）和运行时间——全部通过一次SSH调用获取，可按数据点选择"
+      },
       "1.1.9": {
         "en": "Remove upstream Sentry telemetry plugin (fork privacy); fix systemd service name parsing (upstream PR #57)",
         "de": "Upstream-Sentry-Telemetrie-Plugin entfernt (Fork-Datenschutz); Parsing der systemd-Servicenamen korrigiert (Upstream-PR #57)",
@@ -205,7 +217,8 @@
         "newPackagesList"
       ],
       "services": [],
-      "needrestart": []
+      "needrestart": [],
+      "system": []
     },
     "blacklistDatapoints": {},
     "serviceWhiteList": {},

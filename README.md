@@ -102,6 +102,20 @@ It is important that the retrieved data is transmitted in the correct type! The 
     ### __WORK IN PROGRESS__
 -->
 
+### 1.2.0 (2026-07-05)
+* (nimda2) new built-in category `system`: CPU usage / temperature / cores, load average, RAM, swap, disk (mountpoint configurable per host) and uptime
+* (nimda2) all system metrics are collected in a single SSH roundtrip and selectable per datapoint
+
+### 1.1.9 (2026-07-05)
+* (nimda2) remove upstream Sentry telemetry plugin (fork privacy)
+* (nimda2) fix systemd service name parsing (upstream PR #57)
+
+### 1.1.8 (2026-07-05)
+* (nimda2) modernized for js-controller 7: adapter-core 3.x, js-controller >=6.0.11, removed deprecated common fields, node: import prefix
+
+### 1.1.7 (2026-07-05)
+* (nimda2) harden command.host states migration (avoid invalid object warning under js-controller 7)
+
 ### 1.1.6 (2022-09-06)
 * (Scrounger) global interval for update informations added
 * (Scrounger) fix invalid object host

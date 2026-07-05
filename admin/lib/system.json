@@ -1,0 +1,111 @@
+[
+    {
+        "id": "cpu.usedPercent",
+        "name": "cpuUsedPercent",
+        "type": "number",
+        "unit": "%"
+    },
+    {
+        "id": "cpu.temperature",
+        "name": "cpuTemperature",
+        "type": "number",
+        "unit": "°C"
+    },
+    {
+        "id": "cpu.count",
+        "name": "cpuCount",
+        "type": "number"
+    },
+    {
+        "id": "load.avg1",
+        "name": "loadAvg1",
+        "type": "number"
+    },
+    {
+        "id": "load.avg5",
+        "name": "loadAvg5",
+        "type": "number"
+    },
+    {
+        "id": "load.avg15",
+        "name": "loadAvg15",
+        "type": "number"
+    },
+    {
+        "id": "mem.total",
+        "name": "memTotal",
+        "type": "number",
+        "unit": "MB"
+    },
+    {
+        "id": "mem.used",
+        "name": "memUsed",
+        "type": "number",
+        "unit": "MB"
+    },
+    {
+        "id": "mem.available",
+        "name": "memAvailable",
+        "type": "number",
+        "unit": "MB"
+    },
+    {
+        "id": "mem.usedPercent",
+        "name": "memUsedPercent",
+        "type": "number",
+        "unit": "%"
+    },
+    {
+        "id": "swap.total",
+        "name": "swapTotal",
+        "type": "number",
+        "unit": "MB"
+    },
+    {
+        "id": "swap.used",
+        "name": "swapUsed",
+        "type": "number",
+        "unit": "MB"
+    },
+    {
+        "id": "swap.usedPercent",
+        "name": "swapUsedPercent",
+        "type": "number",
+        "unit": "%"
+    },
+    {
+        "id": "disk.size",
+        "name": "diskSize",
+        "type": "number",
+        "unit": "GB"
+    },
+    {
+        "id": "disk.used",
+        "name": "diskUsed",
+        "type": "number",
+        "unit": "GB"
+    },
+    {
+        "id": "disk.available",
+        "name": "diskAvailable",
+        "type": "number",
+        "unit": "GB"
+    },
+    {
+        "id": "disk.usedPercent",
+        "name": "diskUsedPercent",
+        "type": "number",
+        "unit": "%"
+    },
+    {
+        "id": "uptime.seconds",
+        "name": "uptimeSeconds",
+        "type": "number",
+        "unit": "sec"
+    },
+    {
+        "id": "uptime.text",
+        "name": "uptimeText",
+        "type": "string"
+    }
+]

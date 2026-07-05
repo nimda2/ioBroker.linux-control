@@ -76,6 +76,7 @@ class LinuxControl extends utils.Adapter {
 			if (connection) {
 				await this.createControls(host);
 				await this.distributionInfo(connection, host);
+				await this.systemInfo(connection, host);
 				await this.updateInfos(connection, host);
 				await this.servicesInfo(connection, host);
 
@@ -400,6 +401,167 @@ class LinuxControl extends utils.Adapter {
 		}
 	}
 
+
+	/**
+	 * @param {NodeSSH | undefined} connection
+	 * @param {object} host
+	 */
+	async systemInfo(connection, host) {
+		let logPrefix = `[systemInfo] ${host.name} (${host.ip}:${host.port}):`;
+
+		const objects = require('./admin/lib/system.json');
+		let idPrefix = `${host.name.replace(' ', '_')}.system`;
+
+		try {
+			// @ts-ignore
+			if (this.config.whitelist && this.config.whitelist["system"] && this.config.whitelist["system"].length > 0 && !(this.config.blacklistDatapoints[host.name] || []).includes('system.all')) {
+				if (connection) {
+					let mount = String(host.diskMount || '/').replace(/[\r\n"'`\\$]/g, '') || '/';
+
+					// all metrics in one SSH roundtrip, locale-safe (LC_ALL=C), one marker|value pair per line
+					let cmd = `c1=$(head -1 /proc/stat); sleep 1; c2=$(head -1 /proc/stat); echo "cpu1|$c1"; echo "cpu2|$c2"; echo "temp|$(cat /sys/class/thermal/thermal_zone*/temp 2>/dev/null | head -1)"; echo "ncpu|$(nproc 2>/dev/null || grep -c ^processor /proc/cpuinfo)"; echo "load|$(cat /proc/loadavg 2>/dev/null)"; echo "mem|$(LC_ALL=C free -m 2>/dev/null | awk '/^Mem:/ {print $2" "$3" "$7}')"; echo "swap|$(LC_ALL=C free -m 2>/dev/null | awk '/^Swap:/ {print $2" "$3}')"; echo "disk|$(LC_ALL=C df -mP "${mount}" 2>/dev/null | awk 'NR==2 {print $2" "$3" "$4}')"; echo "up|$(cut -d" " -f1 /proc/uptime)"; echo "uptext|$(uptime -p 2>/dev/null)"`;
+
+					let response = await this.sendCommand(connection, host, cmd, logPrefix, undefined, false);
+
+					if (response) {
+						let raw = {};
+						for (const line of response.split(/\r?\n/)) {
+							let idx = line.indexOf('|');
+							if (idx > 0) {
+								raw[line.substring(0, idx).trim()] = line.substring(idx + 1).trim();
+							}
+						}
+
+						let values = this.parseSystemInfo(raw);
+
+						// @ts-ignore
+						if (values['disk.size'] === undefined && this.config.whitelist["system"].some(x => x.startsWith('disk.'))) {
+							this.log.warn(`${logPrefix} no disk info for mount '${mount}' -> check the configured mountpoint`);
+						}
+
+						for (const propObj of objects) {
+							let id = `${idPrefix}.${propObj.id}`;
+
+							// @ts-ignore
+							if (this.config.whitelist["system"].includes(propObj.id) && !(this.config.blacklistDatapoints[host.name] || []).includes(`system.${propObj.id}`)) {
+								let val = values[propObj.id];
+
+								if (val !== undefined && val !== null) {
+									if (propObj.type === 'number') {
+										await this.createObjectNumber(id, propObj.name, propObj['unit']);
+									} else {
+										await this.createObjectString(id, propObj.name);
+									}
+
+									this.debugHandling(`${logPrefix} ${id}: ${val}`);
+									await this.setStateAsync(id, val, true);
+								} else {
+									// e.g. no thermal sensor on virtualized hosts -> skip datapoint without error
+									this.debugHandling(`${logPrefix} no value for '${propObj.id}' -> skipped`);
+								}
+							} else {
+								await this.delMyObject(id, logPrefix);
+							}
+						}
+					}
+				}
+			} else {
+				if (this.isAdapterStart) {
+					this.debugHandling(`${logPrefix} no datapoints selected -> removing existing datapoints`);
+
+					for (const propObj of objects) {
+						await this.delMyObject(`${idPrefix}.${propObj.id}`);
+					}
+				}
+			}
+		} catch (err) {
+			this.errorHandling(err, logPrefix);
+		}
+	}
+
+	/**
+	 * @param {object} raw
+	 * @returns {object}
+	 */
+	parseSystemInfo(raw) {
+		let result = {};
+
+		// cpu usage: delta of two /proc/stat samples taken 1s apart (fields: user nice system idle iowait irq softirq steal ...)
+		if (raw['cpu1'] && raw['cpu2']) {
+			let s1 = raw['cpu1'].split(/\s+/).slice(1).map(Number);
+			let s2 = raw['cpu2'].split(/\s+/).slice(1).map(Number);
+
+			let total1 = s1.reduce((a, b) => a + (b || 0), 0);
+			let total2 = s2.reduce((a, b) => a + (b || 0), 0);
+			let idle1 = (s1[3] || 0) + (s1[4] || 0);
+			let idle2 = (s2[3] || 0) + (s2[4] || 0);
+
+			let dTotal = total2 - total1;
+			if (dTotal > 0) {
+				result['cpu.usedPercent'] = Math.round((1 - (idle2 - idle1) / dTotal) * 1000) / 10;
+			}
+		}
+
+		// thermal_zone reports millidegrees; some drivers report plain degrees
+		if (raw['temp']) {
+			let t = parseInt(raw['temp']);
+			if (!isNaN(t)) {
+				result['cpu.temperature'] = t >= 1000 ? Math.round(t / 100) / 10 : t;
+			}
+		}
+
+		if (raw['ncpu'] && !isNaN(parseInt(raw['ncpu']))) {
+			result['cpu.count'] = parseInt(raw['ncpu']);
+		}
+
+		if (raw['load']) {
+			let load = raw['load'].split(/\s+/).map(parseFloat);
+			if (!isNaN(load[0])) result['load.avg1'] = load[0];
+			if (!isNaN(load[1])) result['load.avg5'] = load[1];
+			if (!isNaN(load[2])) result['load.avg15'] = load[2];
+		}
+
+		// mem: total used available (MB); usedPercent is based on 'available' -> the honest value
+		if (raw['mem']) {
+			let mem = raw['mem'].split(/\s+/).map(Number);
+			if (mem.length >= 3 && mem[0] > 0) {
+				result['mem.total'] = mem[0];
+				result['mem.used'] = mem[1];
+				result['mem.available'] = mem[2];
+				result['mem.usedPercent'] = Math.round((mem[0] - mem[2]) / mem[0] * 1000) / 10;
+			}
+		}
+
+		if (raw['swap']) {
+			let swap = raw['swap'].split(/\s+/).map(Number);
+			if (swap.length >= 2 && !isNaN(swap[0]) && !isNaN(swap[1])) {
+				result['swap.total'] = swap[0];
+				result['swap.used'] = swap[1];
+				result['swap.usedPercent'] = swap[0] > 0 ? Math.round(swap[1] / swap[0] * 1000) / 10 : 0;
+			}
+		}
+
+		// disk: size used available in MB (df -mP) -> GB with one decimal
+		if (raw['disk']) {
+			let disk = raw['disk'].split(/\s+/).map(Number);
+			if (disk.length >= 3 && disk[0] > 0) {
+				result['disk.size'] = Math.round(disk[0] / 1024 * 10) / 10;
+				result['disk.used'] = Math.round(disk[1] / 1024 * 10) / 10;
+				result['disk.available'] = Math.round(disk[2] / 1024 * 10) / 10;
+				result['disk.usedPercent'] = Math.round(disk[1] / (disk[1] + disk[2]) * 1000) / 10;
+			}
+		}
+
+		if (raw['up'] && !isNaN(parseFloat(raw['up']))) {
+			result['uptime.seconds'] = Math.round(parseFloat(raw['up']));
+		}
+
+		if (raw['uptext']) {
+			result['uptime.text'] = raw['uptext'].replace(/^up\s+/, '');
+		}
+
+		return result;
+	}
 
 	/**
 	 * @param {NodeSSH | undefined} connection
