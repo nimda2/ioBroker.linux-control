@@ -1,8 +1,20 @@
 {
   "common": {
     "name": "linux-control",
-    "version": "1.3.1",
+    "version": "1.3.2",
     "news": {
+      "1.3.2": {
+        "en": "fix: SSH connections are now reused per host instead of opening a new one for every poll - leaked sessions piled up on the target host until sshd refused new connections",
+        "de": "Fix: SSH-Verbindungen werden jetzt pro Host wiederverwendet statt für jede Abfrage neu geöffnet - geleakte Sitzungen sammelten sich auf dem Zielhost an, bis sshd keine neuen Verbindungen mehr annahm",
+        "ru": "исправление: SSH-соединения теперь переиспользуются для каждого хоста вместо открытия нового на каждый опрос - утёкшие сессии накапливались, пока sshd не переставал принимать новые подключения",
+        "pt": "correção: as conexões SSH agora são reutilizadas por host em vez de abrir uma nova a cada consulta - sessões vazadas se acumulavam até o sshd recusar novas conexões",
+        "nl": "fix: SSH-verbindingen worden nu per host hergebruikt in plaats van voor elke poll een nieuwe te openen - gelekte sessies stapelden zich op totdat sshd geen nieuwe verbindingen meer accepteerde",
+        "fr": "correctif : les connexions SSH sont désormais réutilisées par hôte au lieu d'en ouvrir une nouvelle à chaque interrogation - les sessions divulguées s'accumulaient jusqu'à ce que sshd refuse de nouvelles connexions",
+        "it": "fix: le connessioni SSH ora vengono riutilizzate per host invece di aprirne una nuova a ogni polling - le sessioni trapelate si accumulavano finché sshd non rifiutava nuove connessioni",
+        "es": "corrección: las conexiones SSH ahora se reutilizan por host en lugar de abrir una nueva en cada sondeo - las sesiones filtradas se acumulaban hasta que sshd rechazaba nuevas conexiones",
+        "pl": "poprawka: połączenia SSH są teraz ponownie używane dla każdego hosta zamiast otwierania nowego przy każdym odpytaniu - wyciekające sesje gromadziły się, aż sshd odmawiał nowych połączeń",
+        "zh-cn": "修复：SSH连接现在按主机复用，而不是每次轮询都新建连接——泄漏的会话不断累积，直到sshd拒绝新连接"
+      },
       "1.3.1": {
         "en": "fix: selected system datapoints were not saved in the admin settings (checkboxes lost after reopening)",
         "de": "Fix: ausgewählte system-Datenpunkte wurden in den Admin-Einstellungen nicht gespeichert (Haken nach erneutem Öffnen weg)",

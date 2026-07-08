@@ -37,6 +37,9 @@ class LinuxControl extends utils.Adapter {
 		this.on('stateChange', this.onStateChange.bind(this));
 		// this.on('message', this.onMessage.bind(this));
 		this.on('unload', this.onUnload.bind(this));
+
+		/** @type {Map<string, Promise<NodeSSH | undefined>>} */
+		this.sshConnections = new Map();
 	}
 
 	/**
@@ -84,8 +87,6 @@ class LinuxControl extends utils.Adapter {
 				await this.folderSizes(connection, host);
 
 				await this.userCommand(connection, host);
-
-				connection.dispose();
 
 				if (await this.getObjectAsync(`${host.name}.info.lastRefresh`)) {
 					await this.setStateAsync(`${host.name}.info.lastRefresh`, new Date().getTime(), true);
@@ -233,13 +234,9 @@ class LinuxControl extends utils.Adapter {
 	async userCommandExecute(connection, host, cmd) {
 		let logPrefix = `[userCommandExecute] ${host.name} (${host.ip}:${host.port}):`;
 
-		let establishedNewConnection = false;
-
 		try {
 			if (connection === undefined && cmd.interval && cmd.interval > 0 && cmd.type !== 'button') {
-				establishedNewConnection = true;
-
-				this.debugHandling(`[userCommandExecute] ${host.name} (${host.ip}:${host.port}, id: ${cmd.name}, description: ${cmd.description}): diffrent polling interval -> create connection`);
+				this.debugHandling(`[userCommandExecute] ${host.name} (${host.ip}:${host.port}, id: ${cmd.name}, description: ${cmd.description}): diffrent polling interval -> get connection`);
 				connection = await this.getConnection(host);
 			}
 
@@ -295,10 +292,6 @@ class LinuxControl extends utils.Adapter {
 					this.subscribeStates(id);
 				}
 
-				if (establishedNewConnection) {
-					this.debugHandling(`[userCommandExecute] ${host.name} (${host.ip}:${host.port}, id: ${cmd.name}, description: ${cmd.description}): diffrent polling interval -> close connection`);
-					connection.dispose();
-				}
 			}
 
 			if (cmd.interval && cmd.interval > 0 && cmd.type !== 'button') {
@@ -1094,6 +1087,10 @@ class LinuxControl extends utils.Adapter {
 		} catch (err) {
 			this.errorHandling(err, logPrefix);
 			await this.reportResponse(responseId, err.message);
+
+			// connection level error -> drop cached connection so the next poll reconnects
+			this.invalidateConnection(host);
+
 			return undefined;
 		}
 	}
@@ -1113,10 +1110,57 @@ class LinuxControl extends utils.Adapter {
 	}
 
 	/**
+	 * Returns the cached connection of the host or establishes a new one.
+	 * Connections are reused so that not every poll opens a new SSH session.
+	 * Concurrent callers share the same pending connection attempt.
 	 * @param {object} host
 	 * @returns {Promise<NodeSSH | undefined>}
 	 */
 	async getConnection(host) {
+		let pending = this.sshConnections.get(host.name);
+
+		if (pending) {
+			try {
+				let connection = await pending;
+				if (connection && connection.isConnected()) {
+					return connection;
+				}
+			} catch (err) {
+				// stale entry -> establish a new connection below
+			}
+			this.sshConnections.delete(host.name);
+		}
+
+		let connectPromise = this.createConnection(host);
+		this.sshConnections.set(host.name, connectPromise);
+
+		let connection = await connectPromise;
+		if (!connection) {
+			this.sshConnections.delete(host.name);
+		}
+		return connection;
+	}
+
+	/**
+	 * Drops the cached connection of a host, e.g. after a command failed on it.
+	 * @param {object} host
+	 */
+	invalidateConnection(host) {
+		let pending = this.sshConnections.get(host.name);
+		this.sshConnections.delete(host.name);
+
+		if (pending) {
+			Promise.resolve(pending).then(connection => {
+				if (connection) connection.dispose();
+			}).catch(() => { });
+		}
+	}
+
+	/**
+	 * @param {object} host
+	 * @returns {Promise<NodeSSH | undefined>}
+	 */
+	async createConnection(host) {
 		try {
 			let pingResult = await ping.promise.probe(host.ip, { timeout: parseInt(host.timeout) || 5 });
 
@@ -1236,6 +1280,14 @@ class LinuxControl extends utils.Adapter {
 		try {
 			clearTimeout(requestInterval);
 			clearTimeout(requestIntervalUserCommand);
+
+			for (const pending of this.sshConnections.values()) {
+				Promise.resolve(pending).then(connection => {
+					if (connection) connection.dispose();
+				}).catch(() => { });
+			}
+			this.sshConnections.clear();
+
 			this.log.info('cleaned everything up...');
 			callback();
 		} catch (e) {
@@ -1284,7 +1336,6 @@ class LinuxControl extends utils.Adapter {
 						if (connection) {
 							await this.reportResponse(responseId, '');
 							await this.cmdAptUpdate(connection, host, responseId);
-							connection.dispose();
 						}
 
 					} else if (hostIdSplitted[hostIdSplitted.length - 1] === 'aptUpgrade') {
@@ -1293,7 +1344,6 @@ class LinuxControl extends utils.Adapter {
 						if (connection) {
 							await this.reportResponse(responseId, '');
 							await this.cmdAptUpgrade(connection, host, responseId);
-							connection.dispose();
 						}
 
 					} else if (hostIdSplitted[hostIdSplitted.length - 1] === 'shutdown') {
@@ -1302,7 +1352,9 @@ class LinuxControl extends utils.Adapter {
 						if (connection) {
 							await this.reportResponse(responseId, '');
 							await this.cmdShutdown(connection, host, false, responseId);
-							connection.dispose();
+
+							// host goes down -> drop the cached connection
+							this.invalidateConnection(host);
 						}
 
 					} else if (hostIdSplitted[hostIdSplitted.length - 1] === 'restart') {
@@ -1311,7 +1363,9 @@ class LinuxControl extends utils.Adapter {
 						if (connection) {
 							await this.reportResponse(responseId, '');
 							await this.cmdShutdown(connection, host, true, responseId);
-							connection.dispose();
+
+							// host reboots -> drop the cached connection
+							this.invalidateConnection(host);
 						}
 					}
 				}
@@ -1332,8 +1386,6 @@ class LinuxControl extends utils.Adapter {
 							await this.servicesInfo(connection, host, serviceName);
 
 							await this.servicesInfo(connection, host);
-
-							connection.dispose();
 						}
 					} else if (hostIdSplitted[hostIdSplitted.length - 1] === 'start') {
 						let connection = await this.getConnection(host);
@@ -1344,8 +1396,6 @@ class LinuxControl extends utils.Adapter {
 							await this.servicesInfo(connection, host, serviceName);
 
 							await this.servicesInfo(connection, host);
-
-							connection.dispose();
 						}
 					} else if (hostIdSplitted[hostIdSplitted.length - 1] === 'stop') {
 						let connection = await this.getConnection(host);
@@ -1356,8 +1406,6 @@ class LinuxControl extends utils.Adapter {
 							await this.servicesInfo(connection, host, serviceName);
 
 							await this.servicesInfo(connection, host);
-
-							connection.dispose();
 						}
 					}
 				}
@@ -1387,7 +1435,6 @@ class LinuxControl extends utils.Adapter {
 
 								// TODO: wieder rein machen
 								// await this.setStateAsync(`${this.namespace}.command.command`, '', true);
-								connection.dispose();
 							}
 						} else {
 							this.log.warn(`execute command: no command to execute is defined!`);
@@ -1434,8 +1481,6 @@ class LinuxControl extends utils.Adapter {
 
 							if (connection && command && command.command) {
 								await this.sendCommand(connection, host, command.command, logPrefix);
-
-								connection.dispose();
 							}
 
 						}
