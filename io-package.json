@@ -1,8 +1,20 @@
 {
   "common": {
     "name": "linux-control",
-    "version": "1.3.2",
+    "version": "1.4.0",
     "news": {
+      "1.4.0": {
+        "en": "system category: new datapoint uptime.textLocal - uptime as text in the ioBroker system language (e.g. '1 Tag, 22 Stunden, 24 Minuten'), derived from uptime seconds",
+        "de": "Kategorie system: neuer Datenpunkt uptime.textLocal - Laufzeit als Text in der ioBroker-Systemsprache (z.B. '1 Tag, 22 Stunden, 24 Minuten'), abgeleitet aus den Laufzeit-Sekunden",
+        "ru": "категория system: новая точка данных uptime.textLocal - время работы текстом на языке системы ioBroker, вычисляется из секунд",
+        "pt": "categoria system: novo ponto de dados uptime.textLocal - tempo de atividade como texto no idioma do sistema ioBroker, derivado dos segundos",
+        "nl": "categorie system: nieuw datapunt uptime.textLocal - uptime als tekst in de ioBroker-systeemtaal, afgeleid van de seconden",
+        "fr": "catégorie system : nouveau point de données uptime.textLocal - disponibilité en texte dans la langue du système ioBroker, dérivée des secondes",
+        "it": "categoria system: nuovo punto dati uptime.textLocal - uptime come testo nella lingua di sistema ioBroker, derivato dai secondi",
+        "es": "categoría system: nuevo punto de datos uptime.textLocal - tiempo activo como texto en el idioma del sistema ioBroker, derivado de los segundos",
+        "pl": "kategoria system: nowy punkt danych uptime.textLocal - czas pracy jako tekst w języku systemu ioBroker, wyliczany z sekund",
+        "zh-cn": "system类别：新数据点uptime.textLocal——以ioBroker系统语言显示的运行时间文本，由秒数计算"
+      },
       "1.3.2": {
         "en": "fix: SSH connections are now reused per host instead of opening a new one for every poll - leaked sessions piled up on the target host until sshd refused new connections",
         "de": "Fix: SSH-Verbindungen werden jetzt pro Host wiederverwendet statt für jede Abfrage neu geöffnet - geleakte Sitzungen sammelten sich auf dem Zielhost an, bis sshd keine neuen Verbindungen mehr annahm",

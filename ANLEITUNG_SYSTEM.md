@@ -36,7 +36,8 @@ Das Abfrageintervall bestimmt wie immer die Spalte **Abfrageintervall** in der H
 | `net.rxRate` / `net.txRate` | KB/s | **Download / Upload**, 1-Sekunden-Messung pro Abfrage (Schnappschuss, kein Dauer-Durchschnitt) |
 | `net.rxTotal` / `net.txTotal` | GB | Gesamt-Traffic **seit dem letzten Boot** (praktisch bei VPS-Traffic-Limits) |
 | `uptime.seconds` | sec | Laufzeit als Zahl → in Blockly/VIS beliebig formatierbar |
-| `uptime.text` | | fertiger Text aus `uptime -p`, z. B. `1 day, 10 hours, 17 minutes` |
+| `uptime.text` | | fertiger Text aus `uptime -p`, z. B. `1 day, 10 hours, 17 minutes` (englisch) |
+| `uptime.textLocal` | | Laufzeit-Text in der **ioBroker-Systemsprache**, z. B. `1 Tag, 22 Stunden, 24 Minuten` — aus den Sekunden berechnet (ab v1.4.0) |
 
 ## 3. Disk-Mountpunkt ermitteln und eintragen
 

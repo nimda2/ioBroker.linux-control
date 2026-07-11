@@ -427,6 +427,10 @@ class LinuxControl extends utils.Adapter {
 
 						let values = this.parseSystemInfo(raw);
 
+						if (values['uptime.seconds'] !== undefined) {
+							values['uptime.textLocal'] = this.formatUptime(values['uptime.seconds'], _);
+						}
+
 						// @ts-ignore
 						if (values['disk.size'] === undefined && this.config.whitelist["system"].some(x => x.startsWith('disk.'))) {
 							this.log.warn(`${logPrefix} no disk info for mount '${mount}' -> check the configured mountpoint`);
@@ -470,6 +474,27 @@ class LinuxControl extends utils.Adapter {
 		} catch (err) {
 			this.errorHandling(err, logPrefix);
 		}
+	}
+
+	/**
+	 * builds a human readable uptime string in the ioBroker system language, e.g. "1 Tag, 22 Stunden, 24 Minuten"
+	 * @param {number} seconds
+	 * @param {function | null} translate
+	 * @returns {string}
+	 */
+	formatUptime(seconds, translate) {
+		const t = translate || function (s) { return s; };
+
+		let days = Math.floor(seconds / 86400);
+		let hours = Math.floor((seconds % 86400) / 3600);
+		let minutes = Math.floor((seconds % 3600) / 60);
+
+		let parts = [];
+		if (days > 0) parts.push(`${days} ${t(days === 1 ? 'uptimeUnitDay' : 'uptimeUnitDays')}`);
+		if (hours > 0) parts.push(`${hours} ${t(hours === 1 ? 'uptimeUnitHour' : 'uptimeUnitHours')}`);
+		if (minutes > 0 || parts.length === 0) parts.push(`${minutes} ${t(minutes === 1 ? 'uptimeUnitMinute' : 'uptimeUnitMinutes')}`);
+
+		return parts.join(', ');
 	}
 
 	/**

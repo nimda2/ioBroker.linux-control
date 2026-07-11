@@ -66,6 +66,7 @@ The datapoint tree contains a built-in category `system` that collects host metr
 | `net.rxRate` / `net.txRate` | KB/s | download/upload, 1-second sample per poll |
 | `net.rxTotal` / `net.txTotal` | GB | total traffic since boot |
 | `uptime.seconds` / `uptime.text` | sec | `/proc/uptime` / `uptime -p` |
+| `uptime.textLocal` | | uptime text in the ioBroker system language (e.g. `1 Tag, 22 Stunden, 24 Minuten`), derived from the seconds |
 
 A misconfigured mountpoint logs `no disk info for mount '…' -> check the configured mountpoint`.
 German step-by-step guide: [ANLEITUNG_SYSTEM.md](ANLEITUNG_SYSTEM.md)
@@ -122,6 +123,9 @@ It is important that the retrieved data is transmitted in the correct type! The 
     Placeholder for the next version (at the beginning of the line):
     ### __WORK IN PROGRESS__
 -->
+
+### 1.4.0 (2026-07-11)
+* (nimda2) system category: new datapoint uptime.textLocal - uptime text in the ioBroker system language (derived from uptime seconds)
 
 ### 1.3.1 (2026-07-05)
 * (nimda2) fix: selected system datapoints were not saved in the admin settings

@@ -136,5 +136,10 @@
         "id": "uptime.text",
         "name": "uptimeText",
         "type": "string"
+    },
+    {
+        "id": "uptime.textLocal",
+        "name": "uptimeTextLocal",
+        "type": "string"
     }
 ]
