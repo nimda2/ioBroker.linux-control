@@ -613,7 +613,9 @@ class LinuxControl extends utils.Adapter {
 			if (this.config.whitelist && this.config.whitelist["needrestart"] && this.config.whitelist["needrestart"].length > 0 && !this.config.blacklistDatapoints[host.name].includes('needrestart.all')) {
 				if (connection) {
 
-					if (await this.cmdPackageExist(connection, host, 'needrestart')) {
+					let packageExist = await this.cmdPackageExist(connection, host, 'needrestart');
+
+					if (packageExist) {
 						let response = await this.sendCommand(connection, host, `(tmp=$(${host.useSudo ? 'sudo -S ' : ''}/usr/sbin/needrestart -p -l | head -1) && echo "$tmp" | awk '{print $1}' && echo ", $tmp" | sed 's/.*Services=\\([0-9]*\\);.*/\\1/' && echo "$tmp" | sed 's/.*Containers=\\([0-9]*\\);.*/\\1/' && echo "$tmp" | sed 's/.*Sessions=\\([0-9]*\\);.*/\\1/') | awk '{printf "%s" (NR%4==0?RS:FS),$1}'`, logPrefix, undefined, false);
 
 						if (response) {
@@ -653,13 +655,16 @@ class LinuxControl extends utils.Adapter {
 							}
 						}
 
-					} else {
+					} else if (packageExist === false) {
 						this.log.warn(`${logPrefix} package 'needrestart' not installed. You must install 'needrestart' to use this functions or deactivate the datapoints!`);
 
 						let needRestartStates = await this.getStatesAsync(`${this.namespace}.${host.name.replace(' ', '_')}.needrestart.*`);
 						for (const id of Object.keys(needRestartStates)) {
 							await this.delMyObject(id);
 						}
+					} else {
+						// package check failed (e.g. connection lost) -> state unknown, keep datapoints, no warning
+						this.debugHandling(`${logPrefix} could not verify if package 'needrestart' is installed -> skipped`);
 					}
 				}
 			} else {
@@ -896,7 +901,7 @@ class LinuxControl extends utils.Adapter {
 	 * @param {NodeSSH | undefined} connection
 	 * @param {object} host
 	 * @param {string} packageName
-	 * @returns {Promise<boolean>}
+	 * @returns {Promise<boolean | undefined>}
 	 */
 	async cmdPackageExist(connection, host, packageName) {
 		let logPrefix = `[cmdPackageExist] ${host.name} (${host.ip}:${host.port}):`;
@@ -905,18 +910,18 @@ class LinuxControl extends utils.Adapter {
 			if (connection) {
 				let response = await this.sendCommand(connection, host, `dpkg-query --list | grep -i ${packageName}`, logPrefix);
 
-				if (response) {
-					return true;
-				} else {
-					return false;
+				if (response === undefined) {
+					// command failed (e.g. connection lost) -> installation state unknown
+					return undefined;
 				}
 
+				return response ? true : false;
 			}
 		} catch (err) {
 			this.errorHandling(err, logPrefix);
 		}
 
-		return false;
+		return undefined;
 	}
 
 	/**

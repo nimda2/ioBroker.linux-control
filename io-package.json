@@ -1,8 +1,20 @@
 {
   "common": {
     "name": "linux-control",
-    "version": "1.4.2",
+    "version": "1.4.3",
     "news": {
+      "1.4.3": {
+        "en": "fix: a failed package check (e.g. connection lost mid-poll) no longer logs the wrong warning 'needrestart not installed' and no longer removes the needrestart datapoints; unknown state is now skipped silently",
+        "de": "Fix: eine fehlgeschlagene Paketprüfung (z.B. Verbindungsabriss während des Polls) erzeugt nicht mehr fälschlich die Warnung 'needrestart not installed' und löscht nicht mehr die needrestart-Datenpunkte; unbekannter Status wird still übersprungen",
+        "ru": "исправление: неудачная проверка пакета (например, обрыв соединения) больше не выдаёт ложное предупреждение 'needrestart not installed' и не удаляет точки данных needrestart",
+        "pt": "correção: uma verificação de pacote falhada (p.ex. conexão perdida) não gera mais o aviso errado 'needrestart not installed' nem remove os pontos de dados needrestart",
+        "nl": "fix: een mislukte pakketcontrole (bijv. verbroken verbinding) logt niet langer ten onrechte 'needrestart not installed' en verwijdert de needrestart-datapunten niet meer",
+        "fr": "correctif : une vérification de paquet échouée (p. ex. connexion perdue) ne journalise plus à tort 'needrestart not installed' et ne supprime plus les points de données needrestart",
+        "it": "fix: un controllo pacchetto fallito (es. connessione persa) non registra più l'avviso errato 'needrestart not installed' e non rimuove più i punti dati needrestart",
+        "es": "corrección: una comprobación de paquete fallida (p. ej. conexión perdida) ya no registra el aviso erróneo 'needrestart not installed' ni elimina los puntos de datos needrestart",
+        "pl": "poprawka: nieudane sprawdzenie pakietu (np. utrata połączenia) nie generuje już błędnego ostrzeżenia 'needrestart not installed' i nie usuwa punktów danych needrestart",
+        "zh-cn": "修复：软件包检查失败（如连接中断）不再错误记录'needrestart not installed'警告，也不再删除needrestart数据点"
+      },
       "1.4.2": {
         "en": "fix: a server-side reset of the cached SSH connection (read ECONNRESET) crashed the adapter with an uncaught exception; the connection error is now handled and triggers a reconnect on the next poll",
         "de": "Fix: ein serverseitiger Abbruch der gecachten SSH-Verbindung (read ECONNRESET) ließ den Adapter mit einer uncaught exception abstürzen; der Verbindungsfehler wird jetzt abgefangen und führt beim nächsten Poll zum Neuaufbau",
