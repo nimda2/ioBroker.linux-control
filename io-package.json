@@ -1,8 +1,20 @@
 {
   "common": {
     "name": "linux-control",
-    "version": "1.4.0",
+    "version": "1.4.1",
     "news": {
+      "1.4.1": {
+        "en": "replace deprecated common.license with common.licenseInformation (upstream bot PR #82)",
+        "de": "veraltetes common.license durch common.licenseInformation ersetzt (Upstream-Bot-PR #82)",
+        "ru": "устаревшее common.license заменено на common.licenseInformation (бот-PR #82)",
+        "pt": "common.license obsoleto substituído por common.licenseInformation (bot PR #82)",
+        "nl": "verouderd common.license vervangen door common.licenseInformation (bot-PR #82)",
+        "fr": "common.license obsolète remplacé par common.licenseInformation (PR bot #82)",
+        "it": "common.license obsoleto sostituito con common.licenseInformation (bot PR #82)",
+        "es": "common.license obsoleto reemplazado por common.licenseInformation (bot PR #82)",
+        "pl": "przestarzałe common.license zastąpione przez common.licenseInformation (bot PR #82)",
+        "zh-cn": "以common.licenseInformation替换已弃用的common.license（bot PR #82）"
+      },
       "1.4.0": {
         "en": "system category: new datapoint uptime.textLocal - uptime as text in the ioBroker system language (e.g. '1 Tag, 22 Stunden, 24 Minuten'), derived from uptime seconds",
         "de": "Kategorie system: neuer Datenpunkt uptime.textLocal - Laufzeit als Text in der ioBroker-Systemsprache (z.B. '1 Tag, 22 Stunden, 24 Minuten'), abgeleitet aus den Laufzeit-Sekunden",
@@ -217,7 +229,10 @@
       "ssh",
       "remote"
     ],
-    "license": "MIT",
+    "licenseInformation": {
+      "type": "free",
+      "license": "MIT"
+    },
     "platform": "Javascript/Node.js",
     "icon": "linux-control.png",
     "enabled": true,

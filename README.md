@@ -124,6 +124,9 @@ It is important that the retrieved data is transmitted in the correct type! The 
     ### __WORK IN PROGRESS__
 -->
 
+### 1.4.1 (2026-07-12)
+* (nimda2) replace deprecated common.license with common.licenseInformation
+
 ### 1.4.0 (2026-07-11)
 * (nimda2) system category: new datapoint uptime.textLocal - uptime text in the ioBroker system language (derived from uptime seconds)
 
