@@ -1210,7 +1210,18 @@ class LinuxControl extends utils.Adapter {
 					this.debugHandling(`[getConnection] Host '${host.name}' (${host.ip}:${host.port}): using sudo for authentification`);
 				}
 
-				return await ssh.connect(options);
+				let connection = await ssh.connect(options);
+
+				// the cached connection idles between polls; without an error handler a server-side
+				// reset (e.g. read ECONNRESET) becomes an uncaught exception and kills the whole adapter
+				if (connection && connection.connection) {
+					connection.connection.on('error', (err) => {
+						this.log.info(`[getConnection] Host '${host.name}' (${host.ip}:${host.port}): connection lost (${err.message}) -> reconnect on next poll`);
+						this.sshConnections.delete(host.name);
+					});
+				}
+
+				return connection;
 			} else {
 				this.log.info(`[getConnection] Host '${host.name}' (${host.ip}:${host.port}) seems not to be online`);
 				this.debugHandling(`[getConnection] Host '${host.name}' (${host.ip}:${host.port}) ping result: ${JSON.stringify(pingResult)}`)

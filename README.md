@@ -124,6 +124,9 @@ It is important that the retrieved data is transmitted in the correct type! The 
     ### __WORK IN PROGRESS__
 -->
 
+### 1.4.2 (2026-07-12)
+* (nimda2) fix: handle server-side resets of the cached SSH connection (read ECONNRESET crashed the adapter); reconnects on the next poll
+
 ### 1.4.1 (2026-07-12)
 * (nimda2) replace deprecated common.license with common.licenseInformation
 

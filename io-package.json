@@ -1,8 +1,20 @@
 {
   "common": {
     "name": "linux-control",
-    "version": "1.4.1",
+    "version": "1.4.2",
     "news": {
+      "1.4.2": {
+        "en": "fix: a server-side reset of the cached SSH connection (read ECONNRESET) crashed the adapter with an uncaught exception; the connection error is now handled and triggers a reconnect on the next poll",
+        "de": "Fix: ein serverseitiger Abbruch der gecachten SSH-Verbindung (read ECONNRESET) ließ den Adapter mit einer uncaught exception abstürzen; der Verbindungsfehler wird jetzt abgefangen und führt beim nächsten Poll zum Neuaufbau",
+        "ru": "исправление: сброс кэшированного SSH-соединения со стороны сервера (read ECONNRESET) приводил к аварийному завершению адаптера; теперь ошибка обрабатывается и при следующем опросе соединение восстанавливается",
+        "pt": "correção: um reset da conexão SSH em cache pelo servidor (read ECONNRESET) derrubava o adaptador; o erro agora é tratado e a conexão é refeita no próximo poll",
+        "nl": "fix: een serverzijdige reset van de gecachte SSH-verbinding (read ECONNRESET) liet de adapter crashen; de fout wordt nu afgevangen en bij de volgende poll wordt opnieuw verbonden",
+        "fr": "correctif : une réinitialisation côté serveur de la connexion SSH mise en cache (read ECONNRESET) faisait planter l'adaptateur ; l'erreur est désormais gérée et la connexion est rétablie au prochain sondage",
+        "it": "fix: un reset lato server della connessione SSH in cache (read ECONNRESET) faceva crashare l'adapter; l'errore ora viene gestito e la connessione viene ristabilita al poll successivo",
+        "es": "corrección: un reinicio del lado del servidor de la conexión SSH en caché (read ECONNRESET) bloqueaba el adaptador; el error ahora se gestiona y la conexión se restablece en el siguiente sondeo",
+        "pl": "poprawka: reset zbuforowanego połączenia SSH po stronie serwera (read ECONNRESET) powodował awarię adaptera; błąd jest teraz obsługiwany, a połączenie odtwarzane przy następnym odpytaniu",
+        "zh-cn": "修复：服务器端重置缓存的SSH连接（read ECONNRESET）会导致适配器崩溃；现已处理该错误，并在下次轮询时重新连接"
+      },
       "1.4.1": {
         "en": "replace deprecated common.license with common.licenseInformation (upstream bot PR #82)",
         "de": "veraltetes common.license durch common.licenseInformation ersetzt (Upstream-Bot-PR #82)",
