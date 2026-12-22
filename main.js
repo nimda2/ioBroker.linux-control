@@ -17,8 +17,6 @@ const { exception } = require('node:console');
 
 let language = 'en';
 let _ = null;
-var requestInterval;
-var requestIntervalUserCommand;
 
 this.isAdapterStart = false;
 
@@ -40,6 +38,13 @@ class LinuxControl extends utils.Adapter {
 
 		/** @type {Map<string, Promise<NodeSSH | undefined>>} */
 		this.sshConnections = new Map();
+		this.timers = new Map();
+	}
+
+	// one timer per host or command: pressing 'refresh' must not start another permanent poll loop
+	schedule(key, fn, ms) {
+		clearTimeout(this.timers.get(key));
+		this.timers.set(key, setTimeout(fn, ms));
 	}
 
 	/**
@@ -107,13 +112,8 @@ class LinuxControl extends utils.Adapter {
 				}
 			}
 
-			// interval using timeout
-			if (requestInterval) requestInterval = null;
-
 			if (host.interval && host.interval > 0) {
-				requestInterval = setTimeout(() => {
-					this.refreshHost(host);
-				}, host.interval * 60000);
+				this.schedule(host.name, () => this.refreshHost(host), host.interval * 60000);
 			} else {
 				this.log.info(`polling interval is deactivated for ${host.name} (${host.ip}:${host.port})`);
 			}
@@ -295,14 +295,7 @@ class LinuxControl extends utils.Adapter {
 			}
 
 			if (cmd.interval && cmd.interval > 0 && cmd.type !== 'button') {
-				// interval using timeout
-				if (requestIntervalUserCommand) requestIntervalUserCommand = null;
-
-				if (cmd.interval && cmd.interval > 0) {
-					requestIntervalUserCommand = setTimeout(() => {
-						this.userCommandExecute(undefined, host, cmd);
-					}, cmd.interval * 1000);
-				}
+				this.schedule(`${host.name}.${cmd.name}`, () => this.userCommandExecute(undefined, host, cmd), cmd.interval * 1000);
 			}
 		} catch (err) {
 			this.log.error(`${logPrefix} datapoint-id: ${cmd.name}, description: ${cmd.description}`);
@@ -1072,6 +1065,12 @@ class LinuxControl extends utils.Adapter {
 					response = await connection.execCommand(cmd);
 				}
 
+				// channel closed without exit status = the link died mid-command: never pass the empty output on as a value
+				// (shutdown is exempt, the host going down is what closes the channel)
+				if (response.code === null && response.signal === null && !/\bshutdown\b/.test(cmd)) {
+					throw new Error('connection lost during command');
+				}
+
 				if (!response.stderr) {
 					this.debugHandling(`${logPrefix} response stdout: ${response.stdout}`);
 					await this.reportResponse(responseId, 'successful');
@@ -1204,7 +1203,11 @@ class LinuxControl extends utils.Adapter {
 					port: host.port,
 					username: host.user,
 					password: password,
-					readyTimeout: parseInt(host.timeout) * 1000 || 5000
+					readyTimeout: parseInt(host.timeout) * 1000 || 5000,
+					// without keepalive a silently dropped link is never noticed: the waiting command and with it the
+					// whole poll loop of this host hang forever
+					keepaliveInterval: 15000,
+					keepaliveCountMax: 3
 				}
 
 				if (host.rsakey && host.rsakey.length > 0) {
@@ -1319,8 +1322,7 @@ class LinuxControl extends utils.Adapter {
 	 */
 	onUnload(callback) {
 		try {
-			clearTimeout(requestInterval);
-			clearTimeout(requestIntervalUserCommand);
+			for (const timer of this.timers.values()) clearTimeout(timer);
 
 			for (const pending of this.sshConnections.values()) {
 				Promise.resolve(pending).then(connection => {

@@ -1,8 +1,9 @@
 {
   "common": {
     "name": "linux-control",
-    "version": "1.4.3",
+    "version": "1.4.4",
     "news": {
+      "1.4.4": {"en": "fix: a silently dropped connection no longer stops polling a host forever (SSH keepalive), a dropped command writes no empty values, 'refresh' no longer starts another poll loop", "de": "Fix: eine still abgerissene Verbindung legt die Abfrage eines Hosts nicht mehr dauerhaft lahm (SSH-Keepalive), ein abgebrochener Befehl schreibt keine leeren Werte, „Aktualisieren“ startet keine zusätzliche Dauerschleife"},
       "1.4.3": {
         "en": "fix: a failed package check (e.g. connection lost mid-poll) no longer logs the wrong warning 'needrestart not installed' and no longer removes the needrestart datapoints; unknown state is now skipped silently",
         "de": "Fix: eine fehlgeschlagene Paketprüfung (z.B. Verbindungsabriss während des Polls) erzeugt nicht mehr fälschlich die Warnung 'needrestart not installed' und löscht nicht mehr die needrestart-Datenpunkte; unbekannter Status wird still übersprungen",
