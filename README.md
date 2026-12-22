@@ -124,6 +124,10 @@ It is important that the retrieved data is transmitted in the correct type! The 
     ### __WORK IN PROGRESS__
 -->
 
+### 1.4.4 (2026-12-22)
+* (nimda2) fix: a silently dropped connection no longer stops polling a host forever (SSH keepalive)
+* (nimda2) fix: a command cut off mid-way writes no empty values, 'refresh' no longer starts another poll loop
+
 ### 1.4.3 (2026-07-12)
 * (nimda2) fix: a failed package check (e.g. connection lost) no longer logs a wrong 'needrestart not installed' warning and no longer removes the needrestart datapoints
 
